@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Harlow &amp; Sons — Barbershop Tbilisi</title>
+<title>Camora Barbershop — Concept website by BRANTSY</title>
+<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Serif:ital@1&family=Inter:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -49,7 +50,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 <header class="nav W" id="nav">
   <button class="burger rise" id="burger" aria-label="Menu"><i></i><i></i><i></i></button>
   <a class="bk rise" style="animation-delay:.12s" href="#prices" data-go="prices">Book now</a>
-  <a class="mark" id="mark" href="#">Harlow &amp; Sons</a>
+  <a class="mark" id="mark" href="#">Camora</a>
 </header>
 <nav id="menu" class="W"><a href="#story" data-go="story">Story</a><a href="#services" data-go="services">Services</a><a href="#prices" data-go="prices">Prices</a></nav>
 </div>
@@ -76,8 +77,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 <section id="heroTrack">
   <div class="hstage">
     <canvas id="walk"></canvas>
-    <div id="idleWrap"><video class="idle" muted playsinline preload="auto"></video><video class="idle" muted playsinline preload="auto"></video></div>
-    <div class="grad" id="grad"></div>
+        <div class="grad" id="grad"></div>
     <div class="cue W" id="cue"><span class="rise" style="animation-delay:.24s;display:block">Scroll to step inside</span><svg class="rise" style="animation-delay:.45s" viewBox="0 0 28 14" fill="none" stroke="#F1EEE8" stroke-width="2"><path d="M2 2l12 10L26 2"/></svg></div>
     <div class="pay" id="pay">
       <h2 class="I">Your chair is ready.</h2>
@@ -109,8 +109,8 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
   <section id="story">
     <div>
       <div class="lab I rv">Our story</div>
-      <h3 class="W rv">20 years,<br>set in<br>brass.</h3>
-      <p class="rv">Since 2004, Harlow &amp; Sons has been a home for classic barbering — sharp cuts, closer shaves and unwavering attention to detail. Built on craft, community and modern tradition, we keep things simple: great service, properly done.</p>
+      <h3 class="W rv">Old school.<br>Sharp<br>razors.</h3>
+      <p class="rv">Camora mixes old-school barber tradition with a modern take on men's style: classic and modern cuts, beard and moustache shaping, and straight-razor shaves with hot towels. Find us on Rustaveli Avenue, at Fabrika and on Bakhtrioni Street.</p>
       <a class="btn inkb rv" href="#prices" data-go="prices">Book now</a>
     </div>
     <div class="card rv" id="storyCard"><video muted playsinline preload="metadata"></video><video muted playsinline preload="metadata"></video></div>
@@ -150,7 +150,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
     </div>
   </section>
   <div class="end"></div>
-  <div class="foot">Harlow &amp; Sons · Concept website · Designed by BRANTSY Production</div>
+  <div class="foot">Concept proposal for Camora by BRANTSY Production · Not the official website · Sample prices, to be replaced with Camora's price list</div>
 </div>
 
 <script src="film.js"></script>
@@ -158,9 +158,8 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 {
 const {clamp,lin,proxy}=BX;
 const R='https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
-const PLATE=proxy(R+'hf_20261216_083718_c8524a81-d2b0-4a54-85db-53b3a2b15cec.png',1344);
-const WALK=R+'hf_20261216_084447_3bbaa061-ffaa-47af-b573-8e48391b3571.mp4';
-const IDLE=R+'hf_20261216_084449_c9b2a33a-5a71-44e2-b94c-ac8a12eb23c4.mp4';
+const PLATE='assets/camora-street.jpg';
+const WALK='assets/camora-walk.mp4';
 const RAZOR=R+'hf_20261216_071431_af41ba8e-788d-4ad6-a33a-8429b27a69e9.mp4';
 const STILL=proxy(R+'hf_20261216_071326_00ec99b9-b53f-4f94-a50b-c5d0f9f9551e.png',1120);
 const SHEET=proxy(R+'hf_20261216_071314_2a52c290-db5f-4d07-8388-a64048ba0516.png',896);
@@ -168,13 +167,13 @@ const $=id=>document.getElementById(id);
 history.scrollRestoration='manual';scrollTo(0,0);
 const mobile=()=>innerWidth<=767;
 // services
-const SV=[['Slick back','A clean, timeless finish.',0,0],['Buzz cut','A low-maintenance classic.',1,0],['Modern mullet','Texture and shape, with attitude.',0,1],['Curly top','Natural volume, defined and controlled.',1,1]];
+const SV=[['Classic cut','Timeless shapes, done properly.',0,0],['Modern cut','Fades, texture and current styles.',1,0],['Beard & moustache','Shaped and finished by hand.',0,1],['Hot towel shave','Straight razor, hot towels.',1,1]];
 $('services').innerHTML=SV.map(s=>'<div class="svc"><div class="fr"><div class="im" style="background-image:url(\''+SHEET+'\');background-position:'+s[2]*100+'% '+s[3]*100+'%"></div></div><h4 class="W">'+s[0]+'</h4><p>'+s[1]+'</p></div>').join('');
 // receipts (GEL)
-const ITEMS=['Haircut','Skin Fade','Beard Trim','Hot Towel Shave','Haircut + Beard'];
+const ITEMS=['Haircut','Fade','Beard Shaping','Hot Towel Shave','Cut + Beard'];
 const PR=[[45,30,20,25,15],[50,35,20,25,15],[55,40,25,30,15]];
 const keys='<span>7</span><span>8</span><span>9</span><span>C</span><span class="tot">TOTAL</span><span>4</span><span>5</span><span>6</span><span>+</span><span>1</span><span>2</span><span>3</span><span>=</span>';
-$('calcs').innerHTML=PR.map((p,i)=>'<div class="col"><div class="calc"><div class="lcd">₾0.00</div><div class="keys">'+keys+'</div></div><div class="rc"><div class="h">HARLOW &amp; SONS</div><div class="s">BARBERSHOP · '+['VAKE','SABURTALO','OLD TOWN'][i]+'</div><hr>'+p.map((v,k)=>'<div class="l"><span>'+ITEMS[k]+'</span><span>₾'+v+'</span></div>').join('')+'<hr><div class="l t"><span>TOTAL</span><span>₾'+p.reduce((a,b)=>a+b,0)+'</span></div></div></div>').join('');
+$('calcs').innerHTML=PR.map((p,i)=>'<div class="col"><div class="calc"><div class="lcd">₾0.00</div><div class="keys">'+keys+'</div></div><div class="rc"><div class="h">CAMORA</div><div class="s">BARBERSHOP · '+['RUSTAVELI','FABRIKA','BAKHTRIONI'][i]+'</div><hr>'+p.map((v,k)=>'<div class="l"><span>'+ITEMS[k]+'</span><span>₾'+v+'</span></div>').join('')+'<hr><div class="l t"><span>TOTAL</span><span>₾'+p.reduce((a,b)=>a+b,0)+'</span></div></div></div>').join('');
 const rcs=[...document.querySelectorAll('.rc')],lcds=[...document.querySelectorAll('.lcd')];
 // walk film
 const cv=$('walk'),ctx=cv.getContext('2d');
@@ -190,7 +189,6 @@ function drawPlate(fx){if(!plate.complete||!plate.naturalWidth)return;const cw=c
 function looper(vids,src,at){vids.forEach(v=>{v.src=src;});let a=0,running=false;
  const tick=()=>{if(!running)return;const v=vids[a],o=vids[1-a];if(v.currentTime>=at&&o.paused){o.currentTime=0;o.play().catch(()=>{});o.style.opacity=1;setTimeout(()=>{v.style.opacity=0;v.pause();a=1-a;},200);}requestAnimationFrame(tick);};
  return{play(){if(running)return;running=true;vids[a].style.opacity=1;vids[a].play().catch(()=>{});tick();},stop(reset){running=false;vids.forEach(v=>v.pause());if(reset){vids.forEach((v,i)=>{v.currentTime=0;v.style.opacity=i===0?1:0;});a=0;}}};}
-const idle=looper([...document.querySelectorAll('#idleWrap video')],IDLE,4.0);
 const razor=looper([...document.querySelectorAll('#storyCard video')],RAZOR,4.0);
 $('storyCard').style.backgroundImage='url("'+STILL+'")';
 new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting?razor.play():razor.stop())).observe($('storyCard'));
@@ -212,8 +210,8 @@ function frame(){
  $('mark').style.opacity=clamp((p-.14)/.10);
  const cue=$('cue');cue.style.opacity=1-clamp(p/.06);cue.style.visibility=p>.06?'hidden':'visible';
  const chair=p>=.995&&y<WALKH+HOLD+VH;
- if(chair&&!atChair){atChair=true;$('idleWrap').classList.add('on');$('grad').classList.add('on');$('pay').classList.add('on');idle.play();}
- if(!chair&&atChair){atChair=false;$('idleWrap').classList.remove('on');$('grad').classList.remove('on');$('pay').classList.remove('on');idle.stop(p<.995);}
+ if(chair&&!atChair){atChair=true;$('grad').classList.add('on');$('pay').classList.add('on');}
+ if(!chair&&atChair){atChair=false;$('grad').classList.remove('on');$('pay').classList.remove('on');}
  // nav light state
  $('nav').classList.toggle('light',$('sheet').getBoundingClientRect().top<=40);
  // services rise + parallax

@@ -1,4 +1,4 @@
-# Harlow & Sons Barbershop
+# Camora Barbershop — concept website
 
 Concept website by BRANTSY Production, with scroll-driven motion.
 
