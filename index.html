@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Harlow &amp; Sons — Concept website by BRANTSY</title>
+<title>Your Barbershop — Concept website by BRANTSY</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Serif:ital@1&family=Inter:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 <header class="nav W" id="nav">
   <button class="burger rise" id="burger" aria-label="Menu"><i></i><i></i><i></i></button>
   <a class="bk rise" style="animation-delay:.12s" href="#prices" data-go="prices">Book now</a>
-  <a class="mark" id="mark" href="#">Harlow &amp; Sons</a>
+  <a class="mark" id="mark" href="#">Your Barbershop</a>
 </header>
 <nav id="menu" class="W"><a href="#story" data-go="story">Story</a><a href="#services" data-go="services">Services</a><a href="#prices" data-go="prices">Prices</a></nav>
 </div>
@@ -111,7 +111,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
     <div>
       <div class="lab I rv">Our story</div>
       <h3 class="W rv">20 years,<br>set in<br>brass.</h3>
-      <p class="rv">Since 2004, Harlow &amp; Sons has been a home for classic barbering — sharp cuts, closer shaves and unwavering attention to detail. Built on craft, community and modern tradition, we keep things simple: great service, properly done.</p>
+      <p class="rv">Since 2004, Your Barbershop has been a home for classic barbering — sharp cuts, closer shaves and unwavering attention to detail. Built on craft, community and modern tradition, we keep things simple: great service, properly done.</p>
       <a class="btn inkb rv" href="#prices" data-go="prices">Book now</a>
     </div>
     <div class="card rv" id="storyCard"><video muted playsinline preload="metadata"></video><video muted playsinline preload="metadata"></video></div>
@@ -151,7 +151,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
     </div>
   </section>
   <div class="end"></div>
-  <div class="foot">Harlow &amp; Sons · Concept website · Designed by BRANTSY Production</div>
+  <div class="foot">Your Barbershop · Concept website · Designed by BRANTSY Production</div>
 </div>
 
 <script src="film.js"></script>
@@ -175,7 +175,7 @@ $('services').innerHTML=SV.map(s=>'<div class="svc"><div class="fr"><div class="
 const ITEMS=['Haircut','Skin Fade','Beard Trim','Hot Towel Shave','Haircut + Beard'];
 const PR=[[45,30,20,25,15],[50,35,20,25,15],[55,40,25,30,15]];
 const keys='<span>7</span><span>8</span><span>9</span><span>C</span><span class="tot">TOTAL</span><span>4</span><span>5</span><span>6</span><span>+</span><span>1</span><span>2</span><span>3</span><span>=</span>';
-$('calcs').innerHTML=PR.map((p,i)=>'<div class="col"><div class="calc"><div class="lcd">₾0.00</div><div class="keys">'+keys+'</div></div><div class="rc"><div class="h">HARLOW &amp; SONS</div><div class="s">BARBERSHOP · '+['VAKE','SABURTALO','OLD TOWN'][i]+'</div><hr>'+p.map((v,k)=>'<div class="l"><span>'+ITEMS[k]+'</span><span>₾'+v+'</span></div>').join('')+'<hr><div class="l t"><span>TOTAL</span><span>₾'+p.reduce((a,b)=>a+b,0)+'</span></div></div></div>').join('');
+$('calcs').innerHTML=PR.map((p,i)=>'<div class="col"><div class="calc"><div class="lcd">₾0.00</div><div class="keys">'+keys+'</div></div><div class="rc"><div class="h">YOUR BARBERSHOP</div><div class="s">BARBERSHOP · '+['VAKE','SABURTALO','OLD TOWN'][i]+'</div><hr>'+p.map((v,k)=>'<div class="l"><span>'+ITEMS[k]+'</span><span>₾'+v+'</span></div>').join('')+'<hr><div class="l t"><span>TOTAL</span><span>₾'+p.reduce((a,b)=>a+b,0)+'</span></div></div></div>').join('');
 const rcs=[...document.querySelectorAll('.rc')],lcds=[...document.querySelectorAll('.lcd')];
 // walk film
 const {put,smoothWheel}=BX;
