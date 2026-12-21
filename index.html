@@ -99,7 +99,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;backgroun
 .card video{position:absolute;top:0;height:100%;width:108.616%;left:-4.308%;object-fit:cover;opacity:0;transition:opacity .2s}
 #services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(10*var(--u));padding:calc(72*var(--u)) calc(29*var(--u)) 0}
 .svc .fr{aspect-ratio:268/318;overflow:hidden;position:relative}
-.svc .im{position:absolute;left:0;right:0;top:-6%;aspect-ratio:4/5;background-size:200% 200%;transform:scale(1.08)}
+.svc{will-change:transform}.svc .im{will-change:translate;position:absolute;left:0;right:0;top:-6%;aspect-ratio:4/5;background-size:200% 200%;transform:scale(1.08)}
 .svc h4{font-weight:900;font-size:calc(22*var(--u));margin-top:calc(24*var(--u))}
 .svc p{font-size:calc(15*var(--u));color:#30343d;margin-top:6px}
 @media (max-width:1023px){#story{grid-template-columns:1fr 1fr;gap:calc(56*var(--u));padding-top:calc(170*var(--u))}#story h3{font-size:calc(74*var(--u))}#services{grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(30*var(--u)) calc(16*var(--u));padding-top:calc(90*var(--u))}.svc h4{font-size:calc(28*var(--u))}.svc p{font-size:calc(18*var(--u))}}
@@ -176,15 +176,28 @@ const keys='<span>7</span><span>8</span><span>9</span><span>C</span><span class=
 $('calcs').innerHTML=PR.map((p,i)=>'<div class="col"><div class="calc"><div class="lcd">₾0.00</div><div class="keys">'+keys+'</div></div><div class="rc"><div class="h">CAMORA</div><div class="s">BARBERSHOP · '+['RUSTAVELI','FABRIKA','BAKHTRIONI'][i]+'</div><hr>'+p.map((v,k)=>'<div class="l"><span>'+ITEMS[k]+'</span><span>₾'+v+'</span></div>').join('')+'<hr><div class="l t"><span>TOTAL</span><span>₾'+p.reduce((a,b)=>a+b,0)+'</span></div></div></div>').join('');
 const rcs=[...document.querySelectorAll('.rc')],lcds=[...document.querySelectorAll('.lcd')];
 // walk film
+const {put,smoothWheel}=BX;
 const cv=$('walk'),ctx=cv.getContext('2d');
 const plate=new Image();plate.crossOrigin='anonymous';plate.src=PLATE;
-const film=new BrantsyFilm(WALK,{w:innerWidth>1400?1920:1280,h:innerWidth>1400?1080:720,quality:.9});
-let VH=innerHeight,WALKH,HOLD,lastW=innerWidth,lastH=innerHeight;
+const DESK=matchMedia('(pointer:fine)').matches&&innerWidth>=1024;
+// on a computer the whole walk is decoded into ready frames up front, so scrubbing never waits
+const film=new BrantsyFilm(WALK,{w:innerWidth>1400?1920:1280,h:innerWidth>1400?1080:720,quality:.9,lru:DESK?60:36,warm:DESK?48:24,maxPending:DESK?6:3});
+let VH=innerHeight,WALKH,HOLD,lastW=innerWidth,lastH=innerHeight,plateKey=null;
+// page geometry, read once (and on resize), never inside the animation loop
+const G={sheet:0,prices:0,svc:[],rc:[]};
+const svcEls=[...document.querySelectorAll('.svc')].map(c=>({c,fr:c.querySelector('.fr'),im:c.querySelector('.im'),ty:0}));
+function docTop(el){let y=0;for(let e=el;e;e=e.offsetParent)y+=e.offsetTop;return y;}
+function measure(){
+ G.sheet=docTop($('sheet'));G.prices=docTop($('pricesTrack'));
+ svcEls.forEach(s=>{s.top=docTop(s.c);s.fh=s.fr.offsetHeight;});
+ G.rc=rcs.map(rc=>({h:rc.offsetHeight,colTop:docTop(rc.parentElement),lines:[...rc.querySelectorAll('.l')].map(l=>l.offsetTop+l.offsetHeight)}));}
 function size(){VH=innerHeight;WALKH=1.2*VH;HOLD=.35*VH;$('heroTrack').style.height=(WALKH+HOLD+2*VH)+'px';
  $('pricesTrack').style.height=mobile()?'auto':(VH+.75*VH)+'px';
- const d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=VH*d;film._last=null;}
+ // the film is at most 1920 wide, so a retina-sized canvas only costs drawing time without adding detail
+ const d=Math.min(1.5,devicePixelRatio||1);cv.width=Math.round(innerWidth*d);cv.height=Math.round(VH*d);film._last=null;plateKey=null;measure();}
 size();addEventListener('resize',()=>{if(innerWidth!==lastW||Math.abs(innerHeight-lastH)>120){lastW=innerWidth;lastH=innerHeight;size();}});
-function drawPlate(fx){if(!plate.complete||!plate.naturalWidth)return;const cw=cv.width,ch=cv.height,sc=Math.max(cw/plate.naturalWidth,ch/plate.naturalHeight),w=plate.naturalWidth*sc,h=plate.naturalHeight*sc;ctx.drawImage(plate,(cw-w)*fx,(ch-h)/2,w,h);}
+// the street photo is drawn only when it (or its position) changes, not every frame
+function drawPlate(fx){if(!plate.complete||!plate.naturalWidth)return;const k=fx.toFixed(3)+cv.width;if(k===plateKey)return;plateKey=k;const cw=cv.width,ch=cv.height,sc=Math.max(cw/plate.naturalWidth,ch/plate.naturalHeight),w=plate.naturalWidth*sc,h=plate.naturalHeight*sc;ctx.drawImage(plate,(cw-w)*fx,(ch-h)/2,w,h);}
 // two-player seamless loops
 function looper(vids,src,at){vids.forEach(v=>{v.src=src;});let a=0,running=false;
  const tick=()=>{if(!running)return;const v=vids[a],o=vids[1-a];if(v.currentTime>=at&&o.paused){o.currentTime=0;o.play().catch(()=>{});o.style.opacity=1;setTimeout(()=>{v.style.opacity=0;v.pause();a=1-a;},200);}requestAnimationFrame(tick);};
@@ -195,41 +208,46 @@ new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting?razor.play():razor.sto
 // reveals
 const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}}),{threshold:.2});
 document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%4)*.08+'s';io.observe(el);});
+// smooth wheel (mouse and trackpad), like the coffee site
+const SS=smoothWheel(110);
 // menu + links
 const root=$('root');
 $('burger').onclick=()=>root.classList.toggle('open');
-const go=(id)=>{root.classList.remove('open');let y;
- if(id==='prices'){const t=$('pricesTrack');y=t.getBoundingClientRect().top+scrollY+(mobile()?0:.75*VH);}else y=$(id).getBoundingClientRect().top+scrollY-(id==='story'?0:60);
+const go=(id)=>{root.classList.remove('open');SS.stop();let y;
+ if(id==='prices'){y=G.prices+(mobile()?0:.75*VH);}else y=$(id).getBoundingClientRect().top+scrollY-(id==='story'?0:60);
  const y0=scrollY,t0=performance.now(),D=2200;const step=n=>{const k=Math.min(1,(n-t0)/D),e=1-Math.pow(1-k,4);scrollTo(0,y0+(y-y0)*e);if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);};
 document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.go);}));
-let atChair=false,wasWalking=true;
-function frame(){
+const mark=$('mark'),cue=$('cue'),nav=$('nav');
+let atChair=false,navLight=null,sums=rcs.map(()=>-1);
+function frame(n){
+ SS.tick(n);
  const y=scrollY,p=clamp(y/WALKH);
- const fx=mobile()?.5-.12*p:.5;
- if(!film.draw(ctx,p*((film.n||106)-1)/film.fps,fx,.5)&&!film.ready)drawPlate(fx);
- $('mark').style.opacity=clamp((p-.14)/.10);
- const cue=$('cue');cue.style.opacity=1-clamp(p/.06);cue.style.visibility=p>.06?'hidden':'visible';
+ if(y<WALKH+HOLD+VH){
+  const fx=mobile()?.5-.12*p:.5;
+  if(!film.draw(ctx,p*((film.n||106)-1)/film.fps,fx,.5)&&!film.ready)drawPlate(fx);
+ }
+ put(mark,'opacity',clamp((p-.14)/.10).toFixed(3));
+ put(cue,'opacity',(1-clamp(p/.06)).toFixed(3));put(cue,'visibility',p>.06?'hidden':'visible');
  const chair=p>=.995&&y<WALKH+HOLD+VH;
  if(chair&&!atChair){atChair=true;$('grad').classList.add('on');$('pay').classList.add('on');}
  if(!chair&&atChair){atChair=false;$('grad').classList.remove('on');$('pay').classList.remove('on');}
  // nav light state
- $('nav').classList.toggle('light',$('sheet').getBoundingClientRect().top<=40);
- // services rise + parallax
- document.querySelectorAll('.svc').forEach((c,i)=>{const r=c.getBoundingClientRect(),st=mobile()?(i%2)*.08:i*.07;
-  const q0=clamp((VH-r.top)/(.6*VH)-st),q=1-Math.pow(1-q0,3);c.style.transform='translateY('+((1-q)*160)+'px)';
-  const fr=c.querySelector('.fr'),fh=fr.offsetHeight,k=clamp((VH-r.top)/(VH+fh));c.querySelector('.im').style.translate='0 '+((.5-k)*.1*fh)+'px';});
+ const light=G.sheet-y<=40;if(light!==navLight){navLight=light;nav.classList.toggle('light',light);}
+ // services rise + parallax (positions from cached geometry plus each card's own current offset, as before)
+ svcEls.forEach((s,i)=>{const top=s.top-y+s.ty;if(top>VH+200||top<-s.fh-400)return;const st=mobile()?(i%2)*.08:i*.07;
+  const q0=clamp((VH-top)/(.6*VH)-st),q=1-Math.pow(1-q0,3);s.ty=(1-q)*160;put(s.c,'transform','translateY('+s.ty.toFixed(2)+'px)');
+  const k=clamp((VH-top)/(VH+s.fh));put(s.im,'translate','0 '+((.5-k)*.1*s.fh).toFixed(2)+'px');});
  // receipts
- const top=$('pricesTrack').getBoundingClientRect().top+scrollY,PRINT=.75*VH;
- rcs.forEach((rc,i)=>{let pr;
-  if(mobile()){pr=clamp((.92*VH-rc.parentElement.getBoundingClientRect().top)/(.55*VH));}
-  else pr=clamp(((y-top)/PRINT-[0,.04,.12][i])/.88);
-  rc.style.clipPath='inset(0 0 '+((1-pr)*100)+'% 0)';rc.style.transform='translateY('+(-8*(1-pr))+'px)';
-  const lines=[...rc.querySelectorAll('.l')],h=rc.offsetHeight;let sum=0;
-  lines.forEach((l,k)=>{if((l.offsetTop+l.offsetHeight)/h<=pr+.001&&k<5)sum+=PR[i][k];});
+ const PRINT=.75*VH;
+ rcs.forEach((rc,i)=>{let pr;const g=G.rc[i];
+  if(mobile()){pr=clamp((.92*VH-(g.colTop-y))/(.55*VH));}
+  else pr=clamp(((y-G.prices)/PRINT-[0,.04,.12][i])/.88);
+  put(rc,'clipPath','inset(0 0 '+((1-pr)*100).toFixed(2)+'% 0)');put(rc,'transform','translateY('+(-8*(1-pr)).toFixed(2)+'px)');
+  let sum=0;g.lines.forEach((b,k)=>{if(b/g.h<=pr+.001&&k<5)sum+=PR[i][k];});
   if(pr>=.999)sum=PR[i].reduce((a,b)=>a+b,0);
-  lcds[i].textContent='₾'+sum.toFixed(2);});
+  if(sum!==sums[i]){sums[i]=sum;lcds[i].textContent='₾'+sum.toFixed(2);}});
  requestAnimationFrame(frame);}
-document.fonts&&document.fonts.ready.then(size);
+document.fonts&&document.fonts.ready.then(size);addEventListener('load',measure);
 requestAnimationFrame(frame);
 }
 </script>
